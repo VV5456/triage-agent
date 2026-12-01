@@ -95,3 +95,14 @@ async def test_missing_issue_fails_cleanly(fake_env):
 async def test_unknown_thread_snapshot(fake_env):
     async with triage_graph() as graph:
         assert (await snapshot(graph, "nope"))["status"] == "not_found"
+
+
+async def test_structured_output_falls_back_to_json_mode(fake_env):
+    # The fake LLM answers the SearchPlan tool call with Groq's 400 "did not call a tool";
+    # the planner must recover through JSON mode instead of giving up.
+    async with triage_graph() as graph:
+        snap = await start_triage(graph, "pydantic/pydantic", 103, tid())
+        plan = next(e for e in snap["trace"] if e["node"] == "plan_search")
+        assert plan["usage"].get("fallback") == "json_mode"
+        assert "Optional default None strict" in plan["queries"]
+        assert [d["number"] for d in snap["result"]["duplicates"]] == [42]

@@ -24,11 +24,13 @@ from langgraph.types import Command, interrupt
 
 from agent import prompts
 from agent.config import MAX_SEARCH_ROUNDS, env, outputs_dir
+from agent.keywords import fallback_queries, shorter, significant_words
 from agent.mcp_client import Toolbox, ToolError
 from agent.schemas import SearchPlan, TriageResult
 from agent.tracing import Timer, record, usage_of
 
 MAX_CANDIDATES = 10
+MAX_ISSUE_SEARCHES = 6  # per round; GitHub search allows 30/min
 MAX_FILES = 6
 
 # Labels that describe release/CI process rather than the issue itself.
@@ -60,19 +62,32 @@ class TriageState(TypedDict, total=False):
 
 
 async def structured_call(llm, schema, messages) -> tuple[Any, dict]:
-    """Ask the model for `schema` via function calling; retry once if the output is invalid."""
-    runnable = llm.with_structured_output(schema, method="function_calling", include_raw=True)
-    last_error: Any = None
-    for _ in range(2):
+    """Ask the model for `schema`. Function calling first; if the model answers in prose instead
+    (Groq: "Tool choice is required, but model did not call a tool"), retry in JSON mode with the
+    schema spelled out in the prompt. Retrying the identical request would just fail the same way."""
+    json_hint = SystemMessage(
+        "Respond with ONLY a JSON object (no prose, no code fences) that matches this JSON schema:\n"
+        + json.dumps(schema.model_json_schema())
+    )
+    attempts = [
+        ("function_calling", messages),
+        ("json_mode", [*messages, json_hint]),
+    ]
+    errors: list[str] = []
+    for method, msgs in attempts:
+        runnable = llm.with_structured_output(schema, method=method, include_raw=True)
         try:
-            out = await runnable.ainvoke(messages)
-        except openai.BadRequestError as e:  # e.g. Groq "tool_use_failed" on malformed calls
-            last_error = e
+            out = await runnable.ainvoke(msgs)
+        except openai.BadRequestError as e:
+            errors.append(f"{method}: {str(e)[:150]}")
             continue
         if out.get("parsed") is not None:
-            return out["parsed"], usage_of(out.get("raw"))
-        last_error = out.get("parsing_error")
-    raise RuntimeError(f"Model did not return a valid {schema.__name__}: {last_error}")
+            usage = usage_of(out.get("raw"))
+            if method != "function_calling":
+                usage["fallback"] = method
+            return out["parsed"], usage
+        errors.append(f"{method}: {str(out.get('parsing_error'))[:150]}")
+    raise RuntimeError(f"Model did not return a valid {schema.__name__}: {' | '.join(errors)}")
 
 
 def _llm_view(issue: dict) -> dict:
@@ -115,8 +130,13 @@ def build_graph(toolbox: Toolbox, llm, checkpointer=None):
             )
             queries, code_queries = plan.issue_queries[:3], plan.code_queries[:2]
         except RuntimeError as e:
-            # Fall back to the title so the run can still continue.
-            queries, code_queries, usage = [issue["title"]], [], {"error": str(e)[:200]}
+            # The run continues with keyword queries built without the LLM.
+            queries, code_queries = fallback_queries(issue["title"], issue["body"])
+            usage = {"error": str(e)[:300], "fallback": "keywords"}
+        # Always add a cheap title-keyword query: titles of duplicates often share key terms.
+        title_query = " ".join(significant_words(issue["title"])[:3])
+        if title_query and title_query.lower() not in (q.lower() for q in queries):
+            queries.append(title_query)
         return {
             "queries": queries,
             "code_queries": code_queries,
@@ -129,10 +149,14 @@ def build_graph(toolbox: Toolbox, llm, checkpointer=None):
         tried = list(state.get("tried_queries", []))
         candidates = {c["number"]: c for c in state.get("candidates", [])}
         errors = []
-        for q in state.get("queries", []):
+        pending = list(state.get("queries", []))
+        calls = 0
+        while pending and calls < MAX_ISSUE_SEARCHES:
+            q = pending.pop(0)
             if q.lower() in (x.lower() for x in tried):
                 continue
             tried.append(q)
+            calls += 1
             try:
                 res = await toolbox.call(
                     "search_issues",
@@ -147,6 +171,9 @@ def build_graph(toolbox: Toolbox, llm, checkpointer=None):
                 continue
             for item in res["items"]:
                 candidates.setdefault(item["number"], item)
+            # GitHub ANDs every term: a query that finds (almost) nothing is retried broader.
+            if len(res["items"]) < 2 and (broader := shorter(q)):
+                pending.insert(0, broader)
 
         files = {f["path"]: f for f in state.get("files", [])}
         if state.get("rounds", 0) == 0:  # code search only once: GitHub allows ~10/minute

@@ -13,6 +13,7 @@ Nothing is ever posted: the graph is stopped at the human-approval step.
 import argparse
 import asyncio
 import json
+import subprocess
 import sys
 import time
 from datetime import datetime, timezone
@@ -56,6 +57,13 @@ async def run_one(agent: str, toolbox, graph, gold: dict) -> dict:
         "steps": out["steps"],
         "seconds": round(time.perf_counter() - start, 1),
     }
+
+
+def _git_commit() -> str | None:
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip() or None
+    except OSError:
+        return None
 
 
 def print_table(summary: dict, agent: str):
@@ -108,6 +116,7 @@ async def main() -> int:
         "agent": args.agent,
         "label": args.label,
         "model": env("LLM_MODEL"),
+        "git_commit": _git_commit(),
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "dataset": Path(args.dataset).name,
         "summary": summary,

@@ -4,9 +4,9 @@ import json
 
 PLAN_SYSTEM = """You are a GitHub issue triager for the {repo} repository.
 Read the new issue and write search queries.
-- issue_queries: 2-3 short keyword queries (3-6 words) that a duplicate issue would match.
-  Use error names, API names (e.g. model_validate, TypeAdapter, Field), and the core symptom.
-  Vary them: one specific, one broader.
+- issue_queries: 3 SHORT keyword queries of 2-3 words each. GitHub search requires EVERY word
+  to match, so fewer words find more. Use API/class names (e.g. model_validate, TypeAdapter,
+  PrivateAttr), error names, and one core symptom word. Make one query just the main API name.
 - code_queries: 1-2 identifiers from the issue that appear in the library's source code.
 Do not include qualifiers like repo: or is:."""
 

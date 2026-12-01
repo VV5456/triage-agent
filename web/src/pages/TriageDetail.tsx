@@ -217,7 +217,9 @@ export default function TriageDetail({ health }: { health: Health | null }) {
       {t.candidates.length > 0 && (
         <section className="card">
           <details>
-            <summary>{t.candidates.length} issues the agent considered</summary>
+            <summary>
+              {t.candidates.length} {t.candidates.length === 1 ? "issue" : "issues"} the agent considered
+            </summary>
             <ul className="compact">
               {t.candidates.map((c) => (
                 <li key={c.number}>

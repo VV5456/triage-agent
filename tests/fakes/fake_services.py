@@ -16,6 +16,7 @@ import re
 import time
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 UPSTREAM = "pydantic/pydantic"
 SANDBOX = "VV5456/triage-sandbox"
@@ -50,6 +51,13 @@ ISSUES = {
         "NEEDS_MORE weird crash on startup",
         "Something crashes, no idea what. NEEDS_MORE",
         "2026-11-21T10:00:00Z",
+    ),
+    # The fake LLM refuses to call the SearchPlan tool for this one (like Groq sometimes does).
+    (UPSTREAM, 103): _issue(
+        UPSTREAM, 103,
+        "PROSE_PLAN strict Optional default None broken",
+        "PROSE_PLAN model_validate fails in strict mode.",
+        "2026-11-22T10:00:00Z",
     ),
     (UPSTREAM, 42): _issue(
         UPSTREAM, 42,
@@ -218,8 +226,20 @@ async def chat(request: Request):
     text = "\n".join(m.get("content") or "" for m in messages if isinstance(m.get("content"), str))
     tool_names = [t["function"]["name"] for t in req.get("tools", [])]
 
+    if "SearchPlan" in tool_names and "PROSE_PLAN" in text:
+        return JSONResponse(
+            {"error": {"message": "Tool choice is required, but model did not call a tool",
+                       "type": "invalid_request_error", "code": "tool_use_failed"}},
+            status_code=400,
+        )
     if "SearchPlan" in tool_names:
         return _tool_call_response("SearchPlan", _plan(text), model)
+    # JSON mode (structured_call's fallback): the schema is spelled out in the prompt.
+    if (req.get("response_format") or {}).get("type") == "json_object":
+        if '"title": "SearchPlan"' in text:
+            return _completion({"role": "assistant", "content": json.dumps(_plan(text))}, "stop", model)
+        if '"title": "TriageResult"' in text:
+            return _completion({"role": "assistant", "content": json.dumps(_triage(text))}, "stop", model)
     if "TriageResult" in tool_names:
         return _tool_call_response("TriageResult", _triage(text), model)
 
