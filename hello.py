@@ -14,7 +14,7 @@ print("3. send req to model")
 try:
     r= client.chat.completions.create(
         model=os.getenv("LLM_MODEL"),
-        messages=[{"role": "user", "content": "say hi in 3 indian languages"}],
+        messages=[{"role": "user", "content": "say hello in 5 ways"}],
     )
     print("4. got reply")
     print(r.choices[0].message.content)
