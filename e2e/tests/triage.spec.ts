@@ -57,7 +57,8 @@ test("triage → review → edit → approve posts once, to the sandbox only", a
   expect(sent).toHaveLength(1);
   expect(sent[0].repo).toBe("VV5456/triage-sandbox");
   expect(sent[0].kind).toBe("issue"); // upstream issue -> mirrored as a sandbox issue
-  expect(sent[0].title).toBe("Triage: pydantic/pydantic#101");
+  expect(sent[0].title).toBe("Triage: pydantic/pydantic issue 101");
+  expect(sent[0].body).not.toContain("github.com/pydantic"); // no backlink notifications upstream
   expect(sent[0].body).toContain("closing in favour of it");
   expect(sent[0].body).toContain("bug V2");
   expect(sent[0].body).not.toContain("topic-validation");

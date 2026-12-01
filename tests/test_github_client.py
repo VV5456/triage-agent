@@ -1,6 +1,7 @@
 """Unit tests for mcp_server/github_client.py (HTTP is mocked with respx)."""
 
 import base64
+import json
 
 import httpx
 import pytest
@@ -80,10 +81,14 @@ async def test_read_file_decodes_and_trims():
 @respx.mock
 async def test_post_reply_upstream_issue_goes_to_sandbox_as_new_issue():
     route = respx.post(f"{API}/repos/me/sandbox/issues").respond(json={"html_url": "https://github.com/me/sandbox/issues/3"})
-    res = await gh.post_reply("pydantic/pydantic", 123, "hello", ["bug V2"])
+    res = await gh.post_reply("pydantic/pydantic", 123, "Dup of #42, see https://github.com/pydantic/pydantic/issues/42", ["bug V2"])
     assert res == {"posted_to": "me/sandbox", "url": "https://github.com/me/sandbox/issues/3", "mode": "issue"}
-    sent = route.calls.last.request.content.decode()
-    assert "pydantic/pydantic/issues/123" in sent and "bug V2" in sent
+    sent = json.loads(route.calls.last.request.content)
+    assert sent["title"] == "Triage: pydantic/pydantic issue 123"
+    assert "`pydantic/pydantic#123`" in sent["body"] and "bug V2" in sent["body"]
+    # The sandbox is public: nothing may link back to (and so notify) the upstream issues.
+    assert "github.com/pydantic" not in sent["body"]
+    assert "Dup of `#42`, see `pydantic/pydantic#42`" in sent["body"]
 
 
 @respx.mock
@@ -100,3 +105,13 @@ async def test_post_reply_refuses_without_post_repo(monkeypatch):
     with pytest.raises(gh.PostNotAllowed):
         await gh.post_reply("pydantic/pydantic", 1, "x")
     assert not any_post.called
+
+
+def test_no_backlinks_keeps_sandbox_links():
+    text = "See me/sandbox#3, https://github.com/me/sandbox/issues/4, other/repo#5 and #6"
+    assert gh.no_backlinks(text, "me/sandbox", mirror=False) == (
+        "See me/sandbox#3, https://github.com/me/sandbox/issues/4, `other/repo#5` and #6"
+    )
+    assert gh.no_backlinks("fixed in #6; `#7` already code", "me/sandbox", mirror=True) == (
+        "fixed in `#6`; `#7` already code"
+    )

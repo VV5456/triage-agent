@@ -172,6 +172,33 @@ async def list_labels(repo: str) -> dict:
     return {"labels": [l["name"] for l in r.json()]}
 
 
+_GH_URL = re.compile(r"https?://github\.com/([\w.-]+/[\w.-]+)/(?:issues|pull|discussions)/(\d+)\S*")
+_REPO_REF = re.compile(r"(?<![\w`/])([\w.-]+/[\w.-]+)#(\d+)\b")
+_BARE_REF = re.compile(r"(?<![\w`/&])#(\d+)\b")
+
+
+def no_backlinks(text: str, sandbox: str, mirror: bool) -> str:
+    """Stop a post in the (public) sandbox from creating "mentioned this issue" events on other repos.
+
+    GitHub turns issue URLs and owner/repo#N references into links, and every link shows up on
+    the linked issue's timeline. Code spans are never linked, so references to repos other than
+    the sandbox are wrapped in backticks. In mirror mode (the reply is about an upstream issue),
+    bare #N refers to upstream numbers, so those are wrapped too.
+    """
+
+    def url(m):
+        return m.group(0) if m.group(1).lower() == sandbox.lower() else f"`{m.group(1)}#{m.group(2)}`"
+
+    def ref(m):
+        return m.group(0) if m.group(1).lower() == sandbox.lower() else f"`{m.group(0)}`"
+
+    text = _GH_URL.sub(url, text or "")
+    text = _REPO_REF.sub(ref, text)
+    if mirror:
+        text = _BARE_REF.sub(lambda m: f"`#{m.group(1)}`", text)
+    return text
+
+
 def allowed_post_repo() -> str | None:
     return (os.getenv("POST_REPO") or "").strip() or None
 
@@ -192,13 +219,13 @@ async def post_reply(repo: str, issue_number: int, body: str, labels: list[str] 
 
     if repo.lower() == sandbox.lower():
         target, path = sandbox, f"/repos/{sandbox}/issues/{int(issue_number)}/comments"
-        payload = {"body": body + label_line}
+        payload = {"body": no_backlinks(body, sandbox, mirror=False) + label_line}
     else:
         target, path = sandbox, f"/repos/{sandbox}/issues"
-        source = f"https://github.com/{repo}/issues/{int(issue_number)}"
         payload = {
-            "title": f"Triage: {repo}#{int(issue_number)}",
-            "body": f"Triage reply drafted for {source}\n\n---\n\n{body}{label_line}",
+            "title": f"Triage: {repo} issue {int(issue_number)}",
+            "body": f"Triage reply drafted for `{repo}#{int(issue_number)}` (not linked on purpose)."
+            f"\n\n---\n\n{no_backlinks(body, sandbox, mirror=True)}{label_line}",
         }
 
     # Belt and braces: the path we are about to POST to must be inside the sandbox repo.
