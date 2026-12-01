@@ -1,0 +1,936 @@
+{
+  "agent": "graph",
+  "label": "v1 langgraph",
+  "model": "openai/gpt-oss-120b",
+  "created_at": "2026-12-01T10:44:16+00:00",
+  "dataset": "dataset.jsonl",
+  "summary": {
+    "n": 40,
+    "errors": 0,
+    "hit@1": 0.25,
+    "hit@3": 0.25,
+    "retrieval_recall": 0.35,
+    "label_precision": 0.425,
+    "label_recall": 1.0,
+    "valid_output_rate": 1.0,
+    "avg_tokens": 2940.25,
+    "median_seconds": 23.8
+  },
+  "items": [
+    {
+      "number": 14328,
+      "duplicate_of": 14066,
+      "predicted_duplicates": [
+        14066
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "retrieved": true,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-validation"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 3311,
+      "seconds": 10.2,
+      "error": null
+    },
+    {
+      "number": 14232,
+      "duplicate_of": 13681,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": true,
+      "gold_labels": [],
+      "predicted_labels": [
+        "feature request",
+        "topic-performance"
+      ],
+      "label_precision": 0.0,
+      "label_recall": null,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 3369,
+      "seconds": 7.5,
+      "error": null
+    },
+    {
+      "number": 14211,
+      "duplicate_of": 13519,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-validation"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 1759,
+      "seconds": 7.6,
+      "error": null
+    },
+    {
+      "number": 14020,
+      "duplicate_of": 7988,
+      "predicted_duplicates": [
+        7988
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "retrieved": true,
+      "gold_labels": [],
+      "predicted_labels": [
+        "bug V2",
+        "topic-generics",
+        "topic-validation"
+      ],
+      "label_precision": 0.0,
+      "label_recall": null,
+      "files_suggested": 1,
+      "valid_output": true,
+      "tokens": 3257,
+      "seconds": 12.4,
+      "error": null
+    },
+    {
+      "number": 14010,
+      "duplicate_of": 13581,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-validation",
+        "topic-validators-serializers"
+      ],
+      "label_precision": 0.3333333333333333,
+      "label_recall": 1.0,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 1582,
+      "seconds": 30.5,
+      "error": null
+    },
+    {
+      "number": 13834,
+      "duplicate_of": 11709,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-create-model",
+        "topic-type checking"
+      ],
+      "label_precision": 0.3333333333333333,
+      "label_recall": 1.0,
+      "files_suggested": 0,
+      "valid_output": true,
+      "tokens": 1595,
+      "seconds": 33.9,
+      "error": null
+    },
+    {
+      "number": 13739,
+      "duplicate_of": 13703,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-json schema"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 1762,
+      "seconds": 29.9,
+      "error": null
+    },
+    {
+      "number": 13671,
+      "duplicate_of": 13325,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [],
+      "predicted_labels": [
+        "bug V2",
+        "documentation"
+      ],
+      "label_precision": 0.0,
+      "label_recall": null,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 2819,
+      "seconds": 19.4,
+      "error": null
+    },
+    {
+      "number": 13630,
+      "duplicate_of": 13017,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-json schema"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 1713,
+      "seconds": 28.1,
+      "error": null
+    },
+    {
+      "number": 13602,
+      "duplicate_of": 11154,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "feature request"
+      ],
+      "predicted_labels": [
+        "feature request",
+        "topic-json schema",
+        "topic-validation"
+      ],
+      "label_precision": 0.3333333333333333,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 3314,
+      "seconds": 20.5,
+      "error": null
+    },
+    {
+      "number": 13592,
+      "duplicate_of": 6802,
+      "predicted_duplicates": [
+        6802
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "retrieved": true,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2"
+      ],
+      "label_precision": 1.0,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 3209,
+      "seconds": 24.8,
+      "error": null
+    },
+    {
+      "number": 13431,
+      "duplicate_of": 12090,
+      "predicted_duplicates": [
+        12090
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "retrieved": true,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-validation"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 3217,
+      "seconds": 31.7,
+      "error": null
+    },
+    {
+      "number": 13420,
+      "duplicate_of": 13376,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-performance"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 1766,
+      "seconds": 37.2,
+      "error": null
+    },
+    {
+      "number": 13168,
+      "duplicate_of": 13167,
+      "predicted_duplicates": [
+        13167
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "retrieved": true,
+      "gold_labels": [],
+      "predicted_labels": [
+        "bug V2"
+      ],
+      "label_precision": 0.0,
+      "label_recall": null,
+      "files_suggested": 0,
+      "valid_output": true,
+      "tokens": 2836,
+      "seconds": 21.2,
+      "error": null
+    },
+    {
+      "number": 13104,
+      "duplicate_of": 12867,
+      "predicted_duplicates": [
+        12867,
+        7181
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "retrieved": true,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "tests"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 3576,
+      "seconds": 31.1,
+      "error": null
+    },
+    {
+      "number": 13099,
+      "duplicate_of": 7327,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-validation"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 0,
+      "valid_output": true,
+      "tokens": 6278,
+      "seconds": 43.1,
+      "error": null
+    },
+    {
+      "number": 13036,
+      "duplicate_of": 12957,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-types support"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 1,
+      "valid_output": true,
+      "tokens": 3274,
+      "seconds": 22.0,
+      "error": null
+    },
+    {
+      "number": 13009,
+      "duplicate_of": 10574,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-serialization",
+        "topic-unset"
+      ],
+      "label_precision": 0.3333333333333333,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 3115,
+      "seconds": 36.8,
+      "error": null
+    },
+    {
+      "number": 12942,
+      "duplicate_of": 11296,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2",
+        "topic-generics"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-generics",
+        "topic-validation"
+      ],
+      "label_precision": 0.6666666666666666,
+      "label_recall": 1.0,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 5474,
+      "seconds": 36.3,
+      "error": null
+    },
+    {
+      "number": 12895,
+      "duplicate_of": 6150,
+      "predicted_duplicates": [
+        4840
+      ],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "feature request"
+      ],
+      "predicted_labels": [
+        "feature request",
+        "non-breaking-change"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 1705,
+      "seconds": 33.9,
+      "error": null
+    },
+    {
+      "number": 12876,
+      "duplicate_of": 12085,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-validation"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 1707,
+      "seconds": 33.3,
+      "error": null
+    },
+    {
+      "number": 12866,
+      "duplicate_of": 5842,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [],
+      "predicted_labels": [
+        "bug V2",
+        "rust"
+      ],
+      "label_precision": 0.0,
+      "label_recall": null,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 3382,
+      "seconds": 17.3,
+      "error": null
+    },
+    {
+      "number": 12858,
+      "duplicate_of": 12861,
+      "predicted_duplicates": [
+        7703
+      ],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": true,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-generics"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 3411,
+      "seconds": 27.4,
+      "error": null
+    },
+    {
+      "number": 12794,
+      "duplicate_of": 12696,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-validators-serializers"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 2693,
+      "seconds": 18.0,
+      "error": null
+    },
+    {
+      "number": 12755,
+      "duplicate_of": 12628,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-serialization"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 1535,
+      "seconds": 30.6,
+      "error": null
+    },
+    {
+      "number": 12728,
+      "duplicate_of": 7327,
+      "predicted_duplicates": [
+        12044
+      ],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-types support",
+        "topic-validation"
+      ],
+      "label_precision": 0.3333333333333333,
+      "label_recall": 1.0,
+      "files_suggested": 1,
+      "valid_output": true,
+      "tokens": 3323,
+      "seconds": 23.5,
+      "error": null
+    },
+    {
+      "number": 12700,
+      "duplicate_of": 12394,
+      "predicted_duplicates": [
+        12394
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "retrieved": true,
+      "gold_labels": [],
+      "predicted_labels": [
+        "bug V2",
+        "topic-json schema"
+      ],
+      "label_precision": 0.0,
+      "label_recall": null,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 3105,
+      "seconds": 18.3,
+      "error": null
+    },
+    {
+      "number": 12691,
+      "duplicate_of": 11915,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2"
+      ],
+      "label_precision": 1.0,
+      "label_recall": 1.0,
+      "files_suggested": 1,
+      "valid_output": true,
+      "tokens": 1691,
+      "seconds": 36.2,
+      "error": null
+    },
+    {
+      "number": 12619,
+      "duplicate_of": 11363,
+      "predicted_duplicates": [
+        11363
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "retrieved": true,
+      "gold_labels": [
+        "topic-generics"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-dataclasses",
+        "topic-generics"
+      ],
+      "label_precision": 0.3333333333333333,
+      "label_recall": 1.0,
+      "files_suggested": 1,
+      "valid_output": true,
+      "tokens": 3373,
+      "seconds": 24.0,
+      "error": null
+    },
+    {
+      "number": 12602,
+      "duplicate_of": 12046,
+      "predicted_duplicates": [
+        12483
+      ],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": true,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-validation"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 3230,
+      "seconds": 22.1,
+      "error": null
+    },
+    {
+      "number": 12578,
+      "duplicate_of": 6718,
+      "predicted_duplicates": [
+        11595
+      ],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-unions",
+        "topic-validation"
+      ],
+      "label_precision": 0.3333333333333333,
+      "label_recall": 1.0,
+      "files_suggested": 1,
+      "valid_output": true,
+      "tokens": 3218,
+      "seconds": 18.0,
+      "error": null
+    },
+    {
+      "number": 12564,
+      "duplicate_of": 12501,
+      "predicted_duplicates": [
+        12544
+      ],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": true,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-types support"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 3182,
+      "seconds": 16.8,
+      "error": null
+    },
+    {
+      "number": 12559,
+      "duplicate_of": 10042,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "feature request"
+      ],
+      "predicted_labels": [
+        "feature request",
+        "topic-validation"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 3394,
+      "seconds": 24.4,
+      "error": null
+    },
+    {
+      "number": 12546,
+      "duplicate_of": 10032,
+      "predicted_duplicates": [
+        10032
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "retrieved": true,
+      "gold_labels": [],
+      "predicted_labels": [
+        "feature request",
+        "v3"
+      ],
+      "label_precision": 0.0,
+      "label_recall": null,
+      "files_suggested": 0,
+      "valid_output": true,
+      "tokens": 2505,
+      "seconds": 14.7,
+      "error": null
+    },
+    {
+      "number": 12544,
+      "duplicate_of": 12501,
+      "predicted_duplicates": [
+        12501,
+        12527
+      ],
+      "hit@1": true,
+      "hit@3": true,
+      "retrieved": true,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2"
+      ],
+      "label_precision": 1.0,
+      "label_recall": 1.0,
+      "files_suggested": 1,
+      "valid_output": true,
+      "tokens": 3094,
+      "seconds": 15.4,
+      "error": null
+    },
+    {
+      "number": 12532,
+      "duplicate_of": 9358,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "feature request"
+      ],
+      "predicted_labels": [
+        "feature request",
+        "topic-json schema",
+        "topic-types support"
+      ],
+      "label_precision": 0.3333333333333333,
+      "label_recall": 1.0,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 3354,
+      "seconds": 38.0,
+      "error": null
+    },
+    {
+      "number": 12484,
+      "duplicate_of": 7105,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-validation"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 2,
+      "valid_output": true,
+      "tokens": 3430,
+      "seconds": 19.4,
+      "error": null
+    },
+    {
+      "number": 12483,
+      "duplicate_of": 12176,
+      "predicted_duplicates": [
+        9013
+      ],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-validation"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 1,
+      "valid_output": true,
+      "tokens": 3214,
+      "seconds": 28.2,
+      "error": null
+    },
+    {
+      "number": 12458,
+      "duplicate_of": 9176,
+      "predicted_duplicates": [
+        7186
+      ],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "bug V2"
+      ],
+      "predicted_labels": [
+        "bug V2",
+        "topic-urls"
+      ],
+      "label_precision": 0.5,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 2541,
+      "seconds": 16.7,
+      "error": null
+    },
+    {
+      "number": 12429,
+      "duplicate_of": 12011,
+      "predicted_duplicates": [
+        10161
+      ],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": false,
+      "gold_labels": [
+        "feature request",
+        "topic-generics"
+      ],
+      "predicted_labels": [
+        "feature request",
+        "topic-generics",
+        "topic-types support"
+      ],
+      "label_precision": 0.6666666666666666,
+      "label_recall": 1.0,
+      "files_suggested": 3,
+      "valid_output": true,
+      "tokens": 3297,
+      "seconds": 18.3,
+      "error": null
+    }
+  ]
+}
