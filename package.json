@@ -1,0 +1,12 @@
+{
+  "name": "triage-agent-web",
+  "private": true,
+  "workspaces": ["server", "web", "e2e"],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web",
+    "test:server": "npm test -w server",
+    "build": "npm run build -w server && npm run build -w web",
+    "test:e2e": "npm test -w e2e"
+  }
+}

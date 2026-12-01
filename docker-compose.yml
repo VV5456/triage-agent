@@ -1,0 +1,16 @@
+# Local MongoDB for the Express API.   docker compose up -d
+# Then set MONGODB_URI=mongodb://127.0.0.1:27018/triage in .env.
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  mongo-data:

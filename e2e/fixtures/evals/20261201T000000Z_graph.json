@@ -1,0 +1,43 @@
+{
+  "agent": "graph",
+  "label": "fixture run",
+  "model": "fake-model",
+  "created_at": "2026-12-01T00:00:00+00:00",
+  "dataset": "dataset.jsonl",
+  "summary": {
+    "n": 2,
+    "errors": 0,
+    "hit@1": 0.5,
+    "hit@3": 0.5,
+    "retrieval_recall": 1.0,
+    "label_precision": 1.0,
+    "label_recall": 0.5,
+    "valid_output_rate": 1.0,
+    "avg_tokens": 2800,
+    "median_seconds": 7.5
+  },
+  "items": [
+    {
+      "number": 14328,
+      "duplicate_of": 14066,
+      "predicted_duplicates": [14066],
+      "hit@1": true,
+      "hit@3": true,
+      "retrieved": true,
+      "gold_labels": ["bug V2"],
+      "predicted_labels": ["bug V2"],
+      "error": null
+    },
+    {
+      "number": 14211,
+      "duplicate_of": 13519,
+      "predicted_duplicates": [],
+      "hit@1": false,
+      "hit@3": false,
+      "retrieved": true,
+      "gold_labels": ["bug V2", "topic-generics"],
+      "predicted_labels": ["bug V2"],
+      "error": null
+    }
+  ]
+}

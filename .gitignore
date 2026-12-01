@@ -13,3 +13,4 @@ playwright-report/
 test-results/
 .pytest_cache/
 eval/cache/
+e2e/.tmp/
