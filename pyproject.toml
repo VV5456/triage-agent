@@ -1,22 +1,37 @@
 [project]
 name = "triage-agent"
 version = "0.1.0"
-description = "Add your description here"
+description = "AI agent that triages GitHub issues over a custom MCP server, with LangGraph human-in-the-loop approval and an eval suite"
 readme = "README.md"
 authors = [
     { name = "Vedansh Vaidya", email = "vvproxy123@gmail.com" }
 ]
 requires-python = ">=3.11"
 dependencies = [
+    "fastapi>=0.165.0",
     "httpx>=0.28.1",
-    "mcp[cli]>=2.3.0",
+    "langchain>=1.5.2",
+    "langchain-mcp-adapters>=0.3.2",
+    "langchain-openai>=1.8.5",
+    "langgraph>=1.2.24",
+    "langgraph-checkpoint-sqlite>=3.1.3",
+    "mcp[cli]>=1.24,<2",
     "openai>=3.57.0",
     "python-dotenv>=1.2.4",
+    "uvicorn[standard]>=0.54.0",
 ]
 
-[project.scripts]
-triage-agent = "triage_agent:main"
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["live: hits the real GitHub and LLM APIs (needs .env); skipped unless --live"]
+addopts = "-m 'not live'"
 
-[build-system]
-requires = ["uv_build>=0.13.6,<0.14.0"]
-build-backend = "uv_build"
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "respx>=0.23.1",
+]

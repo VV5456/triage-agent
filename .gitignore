@@ -6,3 +6,10 @@ __pycache__/
 outputs/
 traces/
 CLAUDE.md
+data/
+node_modules/
+dist/
+playwright-report/
+test-results/
+.pytest_cache/
+eval/cache/

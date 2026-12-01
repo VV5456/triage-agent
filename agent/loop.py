@@ -1,68 +1,95 @@
-import os
-import sys
-from openai import OpenAI
-from dotenv import load_dotenv
+"""Baseline agent: the hand-written tool-calling loop from Step 2, now using the real MCP tools.
+
+No LangChain/LangGraph here on purpose. The model decides which tools to call and when to stop.
+The eval compares this baseline with the LangGraph workflow in agent/graph.py.
+
+    uv run python -m agent.loop 14328
+"""
+
+import asyncio
 import json
+import re
+import sys
 
-# Models and GitHub issues use characters (emoji, special spaces) that Windows' default
-# text encoding cannot print when output is captured or sent to a file. UTF-8 can.
-sys.stdout.reconfigure(encoding="utf-8")
+from langchain_core.utils.function_calling import convert_to_openai_tool
+from openai import AsyncOpenAI
 
-load_dotenv()
+from agent import prompts
+from agent.config import env, target_repo
+from agent.llm import rate_limiter
+from agent.mcp_client import Toolbox, ToolError, open_toolbox
 
-client=OpenAI(base_url=os.getenv("LLM_BASE_URL"), api_key=os.getenv("LLM_API_KEY"), timeout=30)
-MODEL=os.getenv("LLM_MODEL")
+# The baseline may read but never write: post_reply is not offered to the model at all.
+READ_ONLY_TOOLS = ("get_issue", "search_issues", "search_code", "read_file", "list_labels")
 
-TOOLS= [
-    {
-        "type": "function",
-        "function":{
-            "name": "get_weather",
-            "description": "get the temperature of a city in celcius",
-            "parameters":{
-                "type": "object",
-                "properties": {"city":{"type":"string", "description": "City eg. Mumbai"}},
-                "required":["city"],
-            },
-        },
-    }
-]
 
-# A fake tool: the answer is hardcoded so we can learn the loop without a real weather API.
-def get_weather(city):
-    return {"city": city, "temp_c": 31}
+def _client() -> AsyncOpenAI:
+    return AsyncOpenAI(
+        base_url=env("LLM_BASE_URL"), api_key=env("LLM_API_KEY"), timeout=60,
+        max_retries=int(env("LLM_MAX_RETRIES", "6")),  # retries 429s with backoff
+    )
 
-# The model sends a tool's name as text, so this maps that text to the real function.
-# It is also a safety list: the model can only run functions we put here.
-TOOL_FUNCTIONS={"get_weather": get_weather}
 
-def run_agent(task, max_steps=8):
-    # Created inside the function so every task starts with a fresh conversation.
-    messages=[{"role": "user", "content": task}]
+def _parse_json(text: str | None) -> dict | None:
+    m = re.search(r"\{.*\}", text or "", re.S)
+    if not m:
+        return None
+    try:
+        return json.loads(m.group(0))
+    except json.JSONDecodeError:
+        return None
+
+
+async def run_agent(toolbox: Toolbox, repo: str, number: int, max_steps: int = 8, verbose: bool = False) -> dict:
+    client = _client()
+    tools = [convert_to_openai_tool(t) for t in toolbox.langchain_tools if t.name in READ_ONLY_TOOLS]
+    # The model sends a tool's name as text; only names in this allowlist can run.
+    allowed = {t["function"]["name"] for t in tools}
+    messages = [
+        {"role": "system", "content": prompts.BASELINE_SYSTEM.format(repo=repo, number=number)},
+        {"role": "user", "content": f"Triage issue #{number} in {repo}."},
+    ]
+    tokens = 0
 
     # max_steps caps the model calls, so a confused model cannot loop forever and burn our quota.
-    for step in range(1, max_steps+1):
-        r=client.chat.completions.create(model=MODEL, messages=messages, tools=TOOLS)
-        msg=r.choices[0].message
-        print(f"[step {step}] finish_reason:", r.choices[0].finish_reason)
+    for step in range(1, max_steps + 1):
+        await rate_limiter().aacquire()
+        r = await client.chat.completions.create(model=env("LLM_MODEL"), messages=messages, tools=tools, temperature=0)
+        tokens += r.usage.total_tokens if r.usage else 0
+        msg = r.choices[0].message
         # Save the model's message first: each tool result must come after the request it answers.
-        messages.append(msg)
+        messages.append(msg.model_dump(exclude_none=True))
 
         # No tool requests means the model is finished, so this is the final answer.
         if not msg.tool_calls:
-            return msg.content
+            result = _parse_json(msg.content) or {}
+            return {"result": result, "steps": step, "tokens": tokens, "ok": bool(result)}
 
         for call in msg.tool_calls:
-            # Arguments arrive as text, so turn them into a dictionary before calling the function.
-            args=json.loads(call.function.arguments)
-            result=TOOL_FUNCTIONS[call.function.name](**args)
-            print("  TOOL", call.function.name, args, "->", result)
+            name, args = call.function.name, {}
+            try:
+                args = json.loads(call.function.arguments or "{}")
+                if name not in allowed:
+                    raise ToolError(f"Tool {name} is not available.")
+                output = await toolbox.call(name, **args)
+            except (ToolError, json.JSONDecodeError, TypeError) as e:
+                output = {"error": str(e)[:300]}  # let the model see the error and recover
+            if verbose:
+                print(f"  [step {step}] {name}({args}) -> {str(output)[:120]}")
             # The id links this result to its request. content must be text, hence json.dumps.
-            messages.append({"role": "tool", "tool_call_id": call.id, "content": json.dumps(result)})
+            messages.append({"role": "tool", "tool_call_id": call.id, "content": json.dumps(output)[:4000]})
 
     # We only get here if the model was still asking for tools on the last step.
-    return f"Stopped: no final answer after {max_steps} steps."
+    return {"result": {}, "steps": max_steps, "tokens": tokens, "ok": False, "error": "no final answer"}
 
-# Only run the demo when this file is run directly, not when another file imports run_agent.
+
+async def _main():
+    number = int(sys.argv[1])
+    async with open_toolbox() as tb:
+        out = await run_agent(tb, target_repo(), number, verbose=True)
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+
+
 if __name__ == "__main__":
-    print("FINAL ANSWER:", run_agent("whats the weather in mumbai"))
+    sys.stdout.reconfigure(encoding="utf-8")
+    asyncio.run(_main())
